@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUANTUM FLASH-SYNC ULTRA PRO 8.0</title>
+    <style>
+        :root {
+            --bg-dark: #030712;
+            --panel-bg: rgba(15, 23, 42, 0.85);
+            --accent-cyan: #06b6d4;
+            --accent-violet: #8b5cf6;
+            --accent-amber: #f59e0b;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --text-main: #f3f4f6;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overflow-x: hidden;
+        }
+
+        #app-container {
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Динамический задний фон для экранной синхронизации */
+        #photicOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+            transition: opacity 0.05s ease;
+        }
+
+        .glass-card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        header h1 {
+            margin: 0 0 4px 0;
+            font-size: 1.3rem;
+            letter-spacing: 1.5px;
+            background: linear-gradient(135deg, var(--accent-amber), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-cyan);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .mode-btn, .selector-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.25s ease;
+        }
+
+        .mode-btn:hover, .selector-btn:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        .mode-btn.active, .selector-btn.active {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(139, 92, 246, 0.25));
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+        }
+
+        .mode-btn .title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: block;
+        }
+
+        .mode-btn .desc {
+            font-size: 0.72rem;
+            color: #9ca3af;
+            margin-top: 2px;
+            display: block;
+        }
+
+        .slider-group {
+            margin-top: 12px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin-bottom: 6px;
+        }
+
+        input[type=range] {
+            width: 100%;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            height: 6px;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--accent-amber), var(--accent-rose));
+            color: white;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            box-shadow: 0 6px 25px rgba(245, 158, 11, 0.4);
+            transition: all 0.3s ease;
+            margin-top: 8px;
+        }
+
+        .btn-main.active {
+            background: linear-gradient(135deg, var(--accent-emerald), var(--accent-cyan));
+            box-shadow: 0 6px 25px rgba(16, 185, 129, 0.5);
+        }
+
+        .status-box {
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: var(--accent-emerald);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px 14px;
+            border-radius: 10px;
+            border-left: 3px solid var(--accent-emerald);
+        }
+    </style>
+</head>
+<body>
+
+<div id="photicOverlay"></div>
+
+<div id="app-container">
+    <header class="glass-card">
+        <h1>QUANTUM FLASH ULTRA 8.0</h1>
+        <p>Платформа свето-акустической нейро-перепрошивки и транса</p>
+    </header>
+
+    <div class="glass-card">
+        <div class="section-title">🔮 1. Уровень погружения (Ритм мозга)</div>
+        <div class="grid-2">
+            <button class="mode-btn active" onclick="setBrainLevel(40, 'Глимфатик (Детокс & Фокус)', this)">
+                <span class="title">40 Гц • Гамма</span>
+                <span class="desc">Детокс мозга & Сверх-фокус</span>
+            </button>
+            <button class="mode-btn" onclick="setBrainLevel(10, 'Альфа (Релаксация & Баланс)', this)">
+                <span class="title">10 Гц • Альфа</span>
+                <span class="desc">Сброс стресса & Спокойствие</span>
+            </button>
+            <button class="mode-btn" onclick="setBrainLevel(6, 'Тета (Гипнагогия & ТРАНС)', this)">
+                <span class="title">6 Гц • Тета</span>
+                <span class="desc">Глубокий транс & Подсознание</span>
+            </button>
+            <button class="mode-btn" onclick="setBrainLevel(100, 'Глубокая перепрошивка (Пик)', this)">
+                <span class="title">100 Гц • Гипер</span>
+                <span class="desc">Квантовый прорыв & Озарение</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="section-title">🎵 2. Несущая аудио-волна</div>
+        <div class="grid-2" style="grid-template-columns: repeat(3, 1fr);">
+            <button class="selector-btn active" onclick="setCarrier(136.1, this)">136.1 Гц<br><small style="color:#9ca3af">ОМ / Земля</small></button>
+            <button class="selector-btn" onclick="setCarrier(200, this)">200 Гц<br><small style="color:#9ca3af">Баланс</small></button>
+            <button class="selector-btn" onclick="setCarrier(528, this)">528 Гц<br><small style="color:#9ca3af">ДНК / Транс</small></button>
+        </div>
+
+        <div class="slider-group">
+            <div class="slider-header">
+                <span>Громкость Розового Шума (Акустическая изоляция):</span>
+                <span id="noiseVal">20%</span>
+            </div>
+            <input type="range" id="noiseSlider" min="0" max="100" value="20" oninput="updateNoise(this.value)">
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div id="statusText" class="status-box">
+            Система готова.<br>Подключите наушники для бинаурального эффекта.
+        </div>
+        
+        <button id="mainStartBtn" class="btn-main" onclick="toggleSession()">АКТИВИРОВАТЬ НЕЙРО-ПЕРЕПРОШИВКУ</button>
+    </div>
+</div>
+
+<script>
+    let isRunning = false;
+    let targetFreq = 40;
+    let carrierFreq = 136.1;
+    let noiseVolume = 0.2;
+
+    let videoTrack = null;
+    let audioCtx = null;
+    let oscL = null, oscR = null;
+    let noiseNode = null, noiseGain = null;
+    let flashTimer = null;
+    let flashState = false;
+
+    const overlay = document.getElementById('photicOverlay');
+    const statusText = document.getElementById('statusText');
+    const mainBtn = document.getElementById('mainStartBtn');
+
+    // --- 1. НАСТРОЙКИ РЕЖИМОВ ---
+    function setBrainLevel(freq, name, btn) {
+        targetFreq = freq;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        if (isRunning) {
+            updateAudioFrequencies();
+            restartFlashStrobe();
+        }
+        statusText.innerHTML = `Выбран режим: ${name}`;
+    }
+
+    function setCarrier(freq, btn) {
+        carrierFreq = freq;
+        document.querySelectorAll('.selector-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (isRunning) updateAudioFrequencies();
+    }
+
+    function updateNoise(val) {
+        noiseVolume = val / 100;
+        document.getElementById('noiseVal').innerText = `${val}%`;
+        if (noiseGain && audioCtx) {
+            noiseGain.gain.setValueAtTime(noiseVolume * 0.15, audioCtx.currentTime);
+        }
+    }
+
+    // --- 2. АУДИО СИНТЕЗАТОР (Бинауральные волны + Розовый Шум) ---
+    async function initAudioEngine() {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+        // Осцилляторы каналов
+        oscL = audioCtx.createOscillator();
+        oscR = audioCtx.createOscillator();
+        oscL.type = 'sine';
+        oscR.type = 'sine';
+
+        updateAudioFrequencies();
+
+        const merger = audioCtx.createChannelMerger(2);
+        const mainGain = audioCtx.createGain();
+        mainGain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+
+        oscL.connect(merger, 0, 0);
+        oscR.connect(merger, 0, 1);
+        merger.connect(mainGain);
+
+        // Генератор Розового Шума (Pink Noise)
+        const bufferSize = audioCtx.sampleRate * 2;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+            let white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            output[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+            output[i] *= 0.11;
+            b6 = white * 0.115926;
+        }
+
+        noiseNode = audioCtx.createBufferSource();
+        noiseNode.buffer = noiseBuffer;
+        noiseNode.loop = true;
+
+        noiseGain = audioCtx.createGain();
+        noiseGain.gain.setValueAtTime(noiseVolume * 0.15, audioCtx.currentTime);
+
+        noiseNode.connect(noiseGain);
+        noiseGain.connect(mainGain);
+
+        mainGain.connect(audioCtx.destination);
+
+        oscL.start();
+        oscR.start();
+        noiseNode.start();
+    }
+
+    function updateAudioFrequencies() {
+        if (!oscL || !oscR || !audioCtx) return;
+        oscL.frequency.setValueAtTime(carrierFreq, audioCtx.currentTime);
+        oscR.frequency.setValueAtTime(carrierFreq + targetFreq, audioCtx.currentTime);
+    }
+
+    function stopAudioEngine() {
+        if (oscL) oscL.stop();
+        if (oscR) oscR.stop();
+        if (noiseNode) noiseNode.stop();
+        if (audioCtx) audioCtx.close();
+    }
+
+    // --- 3. HARDWARE LED CONTROLLER (Torch API) ---
+    async function initCameraFlash() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            videoTrack = stream.getVideoTracks()[0];
+            const caps = await videoTrack.getCapabilities();
+
+            if (!caps.torch) {
+                statusText.innerHTML = "Внимание: Torch API (фонарик) не поддерживается на этом устройстве. Задействован только экранный строб.";
+                return true; 
+            }
+            return true;
+        } catch (e) {
+            statusText.innerHTML = "Ошибка доступа к вспышке: " + e.message;
+            return false;
+        }
+    }
+
+    function startFlashStrobe() {
+        // Расчет интервала в мс: T = 1000 / targetFreq
+        const intervalMs = 1000 / targetFreq;
+        const halfCycle = intervalMs / 2;
+
+        flashTimer = setInterval(async () => {
+            flashState = !flashState;
+            
+            // Экранный строб
+            overlay.style.opacity = flashState ? "0.15" : "0";
+
+            // LED Фонарик
+            if (videoTrack) {
+                try {
+                    await videoTrack.applyConstraints({ advanced: [{ torch: flashState }] });
+                } catch (err) {}
+            }
+        }, halfCycle);
+    }
+
+    function restartFlashStrobe() {
+        if (flashTimer) clearInterval(flashTimer);
+        startFlashStrobe();
+    }
+
+    function stopFlashStrobe() {
+        if (flashTimer) clearInterval(flashTimer);
+        if (videoTrack) {
+            videoTrack.applyConstraints({ advanced: [{ torch: false }] });
+            videoTrack.stop();
+        }
+        overlay.style.opacity = "0";
+    }
+
+    // --- 4. СЕССИЯ И ТРАНС-УПРАВЛЕНИЕ ---
+    async function toggleSession() {
+        if (!isRunning) {
+            statusText.innerHTML = "Инициализация оборудования и квантовых частот...";
+            const flashReady = await initCameraFlash();
+            if (!flashReady) return;
+
+            await initAudioEngine();
+            startFlashStrobe();
+
+            isRunning = true;
+            mainBtn.innerText = "ОСТАНОВИТЬ НЕЙРО-СЕССИЮ";
+            mainBtn.classList.add('active');
+            statusText.innerHTML = `СЕССИЯ АКТИВНА<br>Несущая: ${carrierFreq} Гц | Ритм: ${targetFreq} Гц<br>Закройте глаза и направьте вспышку на веки.`;
+        } else {
+            stopFlashStrobe();
+            stopAudioEngine();
+
+            isRunning = false;
+            mainBtn.innerText = "АКТИВИРОВАТЬ НЕЙРО-ПЕРЕПРОШИВКУ";
+            mainBtn.classList.remove('active');
+            statusText.innerHTML = "Сессия завершена. Нейронный профиль обновлен.";
+        }
+    }
+</script>
+</body>
+</html>
